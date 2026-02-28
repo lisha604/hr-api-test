@@ -1,0 +1,15 @@
+# 仅跑该文件内配置的模块/接口（调试用）
+# 需配合开关使用：RUN_ONLY_APIS=1 或 config.RUN_ONLY_APIS=True 时生效，否则不读此文件
+# 格式与 ignore_apis.yaml 一致：modules / paths / apis（方法+路径）
+
+modules:
+   - 系统消息
+   - 职位管理
+   - 简历管理
+   - 首页
+
+paths:
+  # - /api/v1/sys_message/right_top
+
+apis:
+  # - GET /api/v1/sys_message/right_top

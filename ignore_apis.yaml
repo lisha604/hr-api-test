@@ -1,0 +1,32 @@
+# 不参与自动化运行的模块/接口（无需改 api.md，在此配置即可）
+# 模块名：填写 api.md 里的一级标题（# 后面的名称），必须与文档完全一致，该模块下所有接口都不执行
+# 接口路径：填写 **Path：** 后面的路径，仅该接口不执行；可与模块名混用
+# apis：   按「方法 + 路径」精确忽略，格式示例：GET /api/v1/intern/address
+# 注意：modules / paths / apis 下面必须是列表格式，每行以 - 开头
+
+modules:
+  - 账户管理
+  # - 对公收款
+  # - AI应用
+
+paths:
+  # - /api/v1/sales/corp_transfer_order
+  # - /api/v1/ai/get_jobs
+
+apis:
+  # - GET /api/v1/intern/address
+  # - POST /api/v1/intern/address
+  - PUT /api/v1/intern/address
+  - GET /api/v1/app/intern/crawl_email_change
+  - GET /api/v1/app/intern/crawl_email_td
+  - POST /api/v1/intern/delay
+  - POST /api/v1/intern/appeal
+  - GET /api/v1/intern/appeal
+  - POST /api/v1/resume/crawl_download
+  - GET /api/v1/resume/crawl_action
+  - POST /api/v1/xz_intern/resume_template
+  - GET /api/v1/xz_intern/resume_template_list
+  - GET /api/v1/resume/interview_template
+  - POST /api/v1/resume/interview_template
+  - PUT /api/v1/resume/interview_template
+  - DELETE /api/v1/resume/interview_template

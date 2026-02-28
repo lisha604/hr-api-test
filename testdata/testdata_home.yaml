@@ -1,0 +1,113 @@
+"GET /api/v1/home/interviews":
+  - id_suffix: default
+    params: {"day":"2026-01-30"}
+    json: null
+    expect:
+      status_code: 200
+      body_contains: success
+
+  - id_suffix: invalid_param
+    params:
+      day: bar
+    json: null
+    expect:
+      status_code: 200
+      body_contains: invalid value
+      code: 500
+
+"POST /api/v1/intern/address":
+  - id_suffix: default
+    json: {"pcd":"江苏省/苏州市/相城区","address":"阳澄湖1971仓坊","location":{"lat":31.51373,"lng":120.8014}}
+    params: null
+    expect:
+      status_code: 200
+      body_contains: success
+
+"POST /api/v1/intern/save_and_review":
+  - id_suffix: default
+    params: null
+    json: {"job_name":"软件测试","job_cate":"软件测试","degree":"不限","job_info":"软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试","job_seduction":["接受大一大二"],"com_address":"北京市/北京市/海淀区 维亚大厦19层","min_pay":120,"max_pay":200,"resume_lan":"chinese","email":[],"push_list":{"is_push":true,"is_acca":false,"is_toefl":false},"job_province":"北京市","job_city":"北京市","job_area":"海淀区","lat":0,"lng":0,"effective_time":"","lock_type":"","month_num":3,"dayperweek":5,"need_persons":1,"chance":"notsure"}
+    expect:
+      status_code: 200
+      body_contains: success
+
+"POST /api/v1/intern/save":
+  - id_suffix: default
+    params: null
+    json: {"job_name":"软件测试","job_cate":"软件测试","degree":"不限","job_info":"软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试","job_seduction":["接受大一大二"],"com_address":"北京市/北京市/海淀区 维亚大厦19层","min_pay":120,"max_pay":200,"resume_lan":"chinese","email":[],"push_list":{"is_push":true,"is_acca":false,"is_toefl":false},"job_province":"北京市","job_city":"北京市","job_area":"海淀区","lat":0,"lng":0,"effective_time":"","lock_type":"","month_num":3,"dayperweek":5,"need_persons":1,"chance":"notsure"}
+    expect:
+      status_code: 200
+      body_contains: success
+
+"GET /api/v1/intern/search":
+  - id_suffix: default
+    params:
+      status: normal
+      kd: 测试
+    json: null
+    expect:
+      status_code: 200
+      body_contains: success
+
+"GET /api/v1/intern/last_time":
+  - id_suffix: default
+    params:
+      is_xz: true
+      job: 软件测试
+    json: null
+    expect:
+      status_code: 200
+      body_contains: success
+
+
+"GET /api/v1/resume/resume_tag":
+  - id_suffix: default
+    json: {}
+    params:
+      deliver_type: sx
+    expect:
+      status_code: 200
+      body_contains: success
+
+"GET /api/v1/common/school":
+  - id_suffix: default
+    json: {}
+    params:
+      kd: 成都
+    expect:
+      status_code: 200
+      body_contains: success
+
+"GET /api/v1/resume/majors":
+  - id_suffix: default
+    json: {}
+    params:
+      kd: 电子
+    expect:
+      status_code: 200
+      body_contains: success
+
+
+# 示例：秒级时间戳动态变量（当前时间 & 往前 30 天）
+# - {{ now_ts }}: 当前 unix 时间戳（秒）
+# - {{ now_minus_30d_ts }}: 当前时间往前 30 天（秒）
+"POST /api/v1/resume/search":
+  - id_suffix: last_30_days
+    params: null
+    json:
+      deliver_status: new
+      deliver_time:
+        - "{{ now_minus_30d_ts }}"
+        - "{{ now_ts }}"
+      page: 1
+      limit: 20
+      sort: new
+    expect:
+      status_code: 200
+      body_contains: success
+
+
+
+
+
+

@@ -1,0 +1,9 @@
+# 不参与自动化运行的“场景”用例（flow），按场景 id 控制。
+#
+# id 填写 testdata_flows.yaml 中对应 flow 的 id 字段：
+# flows:
+#   - demo_intern_address_flow
+
+flows:
+  # - demo_intern_address_flow
+

@@ -1,0 +1,615 @@
+# 场景测试数据：描述一串有依赖关系的接口调用流程
+#
+# 每个元素 = 一个 flow 场景：
+# - id: 唯一标识（英文+下划线），用于忽略/筛选
+#   name: 场景名称（用于报告）
+#   module: 所属模块名（与 api.md 一级标题一致，用于 Allure Suite）
+#   steps:
+#     - name: 步骤名称（Allure step 标题）
+#       method: GET / POST / PUT / DELETE ...
+#       path: 接口路径（如 /api/v1/intern/address）
+#       params: 请求 query 参数（可选）
+#       json:   请求 body（可选）
+#       headers: 额外请求头（可选）
+#       expect:
+#         status_code: 期望 HTTP 状态码（默认 200）
+#         code:        期望业务 code（默认 100）
+#         body_contains: 单个字符串或字符串列表，要求响应体包含
+#       extract:
+#         变量名: JSON路径（如 data.id / data.items.0.uuid），从响应中提取写入上下文
+#
+# params / json 中支持 {{ var_name }} 占位，运行时用已提取的变量替换。
+
+- id: create_sx_draft_intern_and_delete
+  name: 实习草稿创建并删除
+  module: 职位管理
+  steps:
+    - name: 创建实习草稿职位
+      method: POST
+      path: /api/v1/intern/save
+      params: {}
+      json: { "job_name": "软件测试","job_cate": "软件测试","degree": "不限","job_info": "软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试","job_seduction": [ "接受大一大二" ],"com_address": "北京市/北京市/海淀区 维亚大厦19层","min_pay": 120,"max_pay": 200,"resume_lan": "chinese","email": [ ],"push_list": { "is_push": true,"is_acca": false,"is_toefl": false },"job_province": "北京市","job_city": "北京市","job_area": "海淀区","lat": 0,"lng": 0,"effective_time": "","lock_type": "","month_num": 3,"dayperweek": 5,"need_persons": 1,"chance": "notsure" }
+      expect:
+        status_code: 200
+        code: 100
+      extract:
+        intern_uuids: data.uuid
+
+
+
+    - name: 删除实习草稿
+      method: POST
+      path: /api/v1/intern/delete
+      params: null
+      json:
+        intern_uuids:
+        - "{{intern_uuids}}"
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+- id: create_sx_draft_intern_and_online/offline
+  name: 实习草稿创建并上线下线
+  module: 职位管理
+  steps:
+    - name: 创建实习草稿职位
+      method: POST
+      path: /api/v1/intern/save
+      params: {}
+      json: { "job_name": "软件测试","job_cate": "软件测试","degree": "不限","job_info": "软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试软件测试","job_seduction": [ "接受大一大二" ],"com_address": "北京市/北京市/海淀区 维亚大厦19层","min_pay": 120,"max_pay": 200,"resume_lan": "chinese","email": [ ],"push_list": { "is_push": true,"is_acca": false,"is_toefl": false },"job_province": "北京市","job_city": "北京市","job_area": "海淀区","lat": 0,"lng": 0,"effective_time": "","lock_type": "","month_num": 3,"dayperweek": 5,"need_persons": 1,"chance": "notsure" }
+      expect:
+        status_code: 200
+        code: 100
+      extract:
+        intern_uuids: data.uuid
+
+
+    - name: 草稿实习职位提审
+      method: POST
+      path: /api/v1/intern/saved/review
+      params: null
+      json:
+        intern_uuid: "{{intern_uuids}}"
+        lock_type: ""
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+    - name: 获取实习职位信息
+      method: GET
+      path: /api/v1/intern/info
+      params:
+        intern_uuid: "{{intern_uuids}}"
+      json: null
+
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+    - name: 下线实习职位
+      method: POST
+      path: /api/v1/intern/o2o
+      params: null
+      json:
+        intern_uuids:
+        - "{{intern_uuids}}"
+        lock_type: ""
+        act: offline
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+    - name: 删除实习职位
+      method: POST
+      path: /api/v1/intern/delete
+      params: null
+      json:
+        intern_uuids:
+        - "{{intern_uuids}}"
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+- id: create_xz_intern
+  name: 校招职位创建到删除全流程
+  module: 职位管理
+  steps:
+    - name: 创建校招简章
+      method: POST
+      path: /api/v1/xz_intern/chapter
+      params: {}
+      json: {"title":"2026万兴校园招聘","info":"2026万兴校园招聘2026万兴校园招聘2026万兴校园招聘2026万兴校园招聘2026万兴校园招聘2026万兴校园招聘2026万兴校园招聘2026万兴校园招聘2026万兴校园招聘2026万兴校园招聘2026万兴校园招聘","net_begin":"2026-02-25","net_end":"2027-03-22"}
+      expect:
+        status_code: 200
+        code: 100
+      extract:
+        chapter_uuid: data.uuid
+
+
+    - name: 获取简章信息
+      method: GET
+      path: /api/v1/xz_intern/chapter
+      params:
+        uuid: "{{chapter_uuid}}"
+      json: {}
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+    - name: 获取简章列表
+      method: GET
+      path: /api/v1/xz_intern/chapters
+      params: null
+      json: { }
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+    - name: 创建宣讲会
+      method: POST
+      path: /api/v1/xz_intern/speech
+      params: null
+      json: {"item":[{"speech_type":"online","online_url":"www.shixiseng.com","school":"","address":"","begin_time":"2027-02-25 00:00","end_time":"2027-02-25 23:59","chapter_uuid":"{{chapter_uuid}}"}]}
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+
+    - name: 宣讲会列表页
+      method: GET
+      path: /api/v1/xz_intern/speeches
+      params:
+        chapter_uuid: "{{chapter_uuid}}"
+      json: { }
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+      extract:
+        speeche_uuid: data.item.0.uuid
+
+
+    - name: 创建校招草稿职位
+      method: POST
+      path: /api/v1/xz_intern/save
+      params: null
+      json: {"job_name":"校招测试职位","job_cate":"软件测试","degree":"不限","job_info":"校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位","job_seduction":["不打卡"],"com_address":"江苏省/苏州市/相城区 阳澄湖1971仓坊","min_pay":3,"max_pay":5,"resume_lan":"chinese","email":[],"push_list":{"is_push":true,"is_acca":false,"is_toefl":false},"job_province":"江苏省","job_city":"苏州市","job_area":"相城区","lat":31.51373,"lng":120.8014,"effective_time":"","lock_type":"","skill":["测试"],"hope_you":["应届生"],"chapter_uuid":"{{chapter_uuid}}"}
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+      extract:
+        intern_uuid: data.uuid
+
+    - name: 直接发布职位
+      method: POST
+      path: /api/v1/xz_intern/save_and_review
+      params: null
+      json: { "job_name": "校招测试职位","job_cate": "软件测试","degree": "不限","job_info": "校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位校招测试职位","job_seduction": [ "不打卡" ],"com_address": "江苏省/苏州市/相城区 阳澄湖1971仓坊","min_pay": 3,"max_pay": 5,"resume_lan": "chinese","email": [ ],"push_list": { "is_push": true,"is_acca": false,"is_toefl": false },"job_province": "江苏省","job_city": "苏州市","job_area": "相城区","lat": 31.51373,"lng": 120.8014,"effective_time": "","lock_type": "","skill": [ "测试" ],"hope_you": [ "应届生" ],"chapter_uuid": "{{chapter_uuid}}" }
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+    - name: 草稿箱发布
+      method: POST
+      path: /api/v1/xz_intern/publish
+      params: null
+      json:
+        intern_uuid: "{{intern_uuid}}"
+        lock_type: ""
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+    - name: 职位详情
+      method: GET
+      path: /api/v1/xz_intern/info
+      params:
+        intern_uuid: "{{intern_uuid}}"
+      json: {}
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+
+    - name: 宣讲会详情页
+      method: GET
+      path: /api/v1/xz_intern/speech
+      params:
+        uuid: "{{speeche_uuid}}"
+      json: {}
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+    - name: 宣讲会删除接口
+      method: PUT
+      path: /api/v1/xz_intern/speech
+      params: null
+      json:
+        uuid:
+          - "{{speeche_uuid}}"
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+    - name: 职位搜索
+      method: GET
+      path: /api/v1/xz_intern/search
+      json: { }
+      params:
+        kd: 测试
+        status: normal
+        chapter_uuid: "{{chapter_uuid}}"
+        page_size: 1
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+    - name: 获取分类职位数量
+      method: GET
+      path: /api/v1/xz_intern/type_count
+      params:
+        chapter_uuid: "{{chapter_uuid}}"
+      json: {}
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+    - name: 简章操作接口（下线）
+      method: PUT
+      path: /api/v1/xz_intern/chapter
+      params: null
+      json:
+        uuid: "{{chapter_uuid}}"
+        action: offline
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+    - name: 简章操作接口（删除）
+      method: PUT
+      path: /api/v1/xz_intern/chapter
+      params: null
+      json:
+        uuid: "{{chapter_uuid}}"
+        action: destroy
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+- id: resume_operate
+  name: 简历处理
+  module: 简历管理
+  steps:
+    - name: 获取投递简历
+      method: POST
+      path: /api/v1/resume/search
+      params: null
+      json:
+        deliver_status: new
+        deliver_time:
+          - "{{now_minus_30d_ts}}"
+          - "{{now_ts}}"
+        page: 1
+        limit: 20
+      expect:
+        status_code: 200
+        code: 100
+      extract:
+        deliver_uuid: data.data.0.deliver_uuid
+        deliver_uuid1: data.data.1.deliver_uuid
+
+
+
+    - name: 移动简历至初筛
+      method: POST
+      path: /api/v1/resume/undeter
+      params: null
+      json:
+        deliver_uuid_list:
+          - "{{deliver_uuid}}"
+          - "{{deliver_uuid1}}"
+        is_xz: false
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+    - name: 笔试邀约
+      method: POST
+      path: /api/v1/resume/written
+      params: null
+      json:
+        deliver_uuid_list:
+          - "{{deliver_uuid}}"
+          - "{{deliver_uuid1}}"
+        wTime: "2027-02-28 17:20:00"
+        wType: online
+        address: www.shixiseng.com
+        is_xz: false
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+    - name: 面试邀约
+      method: POST
+      path: /api/v1/resume/interview
+      params: null
+      json:
+        deliver_uuid_list:
+          - "{{deliver_uuid}}"
+          - "{{deliver_uuid1}}"
+        iTime: "2027-02-28 17:20:00"
+        address: www.shixiseng.com
+        contact: chen
+        contactTel: "17888880000"
+        is_xz: false
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+    - name: 移动简历至不合适
+      method: POST
+      path: /api/v1/resume/reject
+      params: null
+      json:
+        deliver_uuid_list:
+          - "{{deliver_uuid}}"
+        is_xz: false
+        not_notice: true
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+    - name: 录用通知
+      method: POST
+      path: /api/v1/resume/employed
+      params: null
+      json:
+        deliver_uuid_list:
+          - "{{deliver_uuid}}"
+        is_xz: false
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+    - name: 下载简历
+      method: POST
+      path: /api/v1/resume/batch_download
+      params: null
+      json:
+        deliver_uuids:
+          - "{{deliver_uuid}}"
+        is_xz: false
+        file_type: pdf
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+    - name: 发送简历到邮箱
+      method: POST
+      path: /api/v1/resume/share_to_emails
+      params: null
+      json:
+        deliver_uuids:
+          - "{{deliver_uuid}}"
+        emails:
+          - 604470108@qq.com
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+    - name: 简历详情
+      method: GET
+      path: /api/v1/resume/action
+      json: { }
+      params:
+        dlv_id: "{{deliver_uuid}}"
+        only_data: true
+        lan: chinese
+      expect:
+        status_code: 200
+        code: 100
+
+    - name: 返回需要显示的简历语言
+      method: GET
+      path: /api/v1/resume/check_resume_lan
+      json: {}
+      params:
+        deliver_uuid: "{{deliver_uuid}}"
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+
+    - name: 投递记录
+      method: GET
+      path: /api/v1/resume/deliver_history
+      params:
+        deliver_uuid: "{{deliver_uuid}}"
+      json: {}
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+    - name: 简历处理记录
+      method: GET
+      path: /api/v1/resume/record
+      params:
+        deliver_uuid: "{{deliver_uuid}}"
+      json: {}
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+    - name: 移动简历
+      method: POST
+      path: /api/v1/resume/move
+      params: null
+      json:
+        deliver_uuid_list:
+          - "{{deliver_uuid}}"
+        destination: reject
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+
+
+    - name: 添加简历评论
+      method: POST
+      path: /api/v1/resume/comment
+      params: null
+      json:
+        deliver_uuid: "{{deliver_uuid}}"
+        content: 学生很优秀，适合公司
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+
+- id: tags_operate
+  name: 简历标签处理
+  module: 简历管理
+  steps:
+    - name: 获取投递简历
+      method: POST
+      path: /api/v1/resume/search
+      params: null
+      json:
+        deliver_status: new
+        deliver_time:
+          - "{{now_minus_30d_ts}}"
+          - "{{now_ts}}"
+        page: 1
+        limit: 20
+      expect:
+        status_code: 200
+        code: 100
+      extract:
+        deliver_uuid: data.data.0.deliver_uuid
+#        deliver_uuid1: data.data.1.deliver_uuid
+
+    - name: 添加标签
+      method: POST
+      path: /api/v1/resume/add/resume_tag
+      params: null
+      json:
+        deliver_type: sx
+        tag_name: 通过初筛
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+    - name: 获取标签
+      method: GET
+      path: /api/v1/resume/resume_tag
+      params:
+        deliver_type: sx
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+      extract:
+        tag_uuid: data.tags.0.uuid
+
+
+    - name: 给简历设置标签
+      method: POST
+      path: /api/v1/resume/mark/resume_tag
+      params: null
+      json:
+        deliver_uuids:
+          - "{{deliver_uuid}}"
+        resume_tag: "{{tag_uuid}}"
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+    - name: 获取标签2
+      method: GET
+      path: /api/v1/resume/resume_tag
+      params:
+        deliver_type: sx
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+      extract:
+        tag_uuid: data.tags.0.uuid
+
+    - name: 撤回简历tag
+      method: POST
+      path: /api/v1/resume/resume_tag/revocation
+      params: null
+      json:
+        deliver_uuid: "{{deliver_uuid}}"
+        resume_tag: "{{tag_uuid}}"
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+
+    - name: 修改标签
+      method: PUT
+      path: /api/v1/resume/update/resume_tag
+      params: null
+      json:
+        tag_uuid: "{{tag_uuid}}"
+        tag_name: 通过二轮初筛
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+      extract:
+        deliver_uuid: data.tags.0.uuid
+
+
+
+
+    - name: 删除标签
+      method: PUT
+      path: /api/v1/resume/delete/resume_tag
+      params: null
+      json:
+        tag_uuid: "{{tag_uuid}}"
+      expect:
+        status_code: 200
+        code: 100
+        body_contains: success
+      extract:
+        deliver_uuid: data.tags.0.uuid
+
+
+

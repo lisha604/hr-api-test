@@ -1,0 +1,44 @@
+"""
+通用接口测试数据配置（按“模块 → 接口 → 多组请求数据”分层）。
+
+参考示例结构：
+
+home:                        # 模块名（对应 api.md 中的某个模块，如“首页”）
+  "/api/v1/home/info":       # 接口 path
+    - id_suffix: default     # 用例 id 结尾标识
+      method: GET            # 可选，请求方法，不填则默认用接口定义里的 method
+      params: {}             # query 参数
+      json: null             # JSON body
+      headers: {}            # 额外头部（会在 COMMON_HEADERS 基础上 merge）
+      expect:
+        status_code: 200
+        body_contains: success
+
+    - id_suffix: invalid_param
+      params:
+        foo: bar
+      json: null
+      expect:
+        status_code: 400
+        body_contains: invalid value
+
+user:                        # 另一个模块，例如“用户中心”
+  "/api/v1/user/profile":
+    - id_suffix: default
+      method: GET
+      params: {}
+      json: null
+      expect:
+        status_code: 200
+
+"""
+
+home:
+  "/api/v1/home/info":
+    - id_suffix: default
+      method: GET
+      params: {}
+      json: null
+      expect:
+        status_code: 200
+
